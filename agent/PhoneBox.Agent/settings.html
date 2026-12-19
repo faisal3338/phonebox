@@ -1397,6 +1397,20 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <div id="linuxBatteries" hidden>
           <p class="hint" style="margin:0 0 12px" data-i18n="s.devBatteries.linuxReceiversHint">Off by default. Sends status requests to the 2.4 GHz receivers for VXE R1, AULA F75 and GameSir Cyclone 2 (XInput). Requires read and write access to hidraw.</p>
           <div class="row"><label class="switch"><input type="checkbox" data-bind="batteries.linuxReceivers" aria-labelledby="linuxBatteriesLabel"><span></span></label> <span id="linuxBatteriesLabel" data-i18n="s.devBatteries.linuxReceivers">Read battery levels from Linux USB receivers</span></div>
+          <details id="linuxUsbHelp" style="margin-top:12px">
+            <summary style="cursor:pointer" data-i18n="s.devBatteries.usbHelp">Missing batteries? Check USB permissions</summary>
+            <p class="hint" data-i18n="s.devBatteries.usbRules">This switch cannot grant access. On systems using systemd-logind, have an administrator open the file below and add the first rule plus the lines for your receivers.</p>
+            <pre dir="ltr" style="overflow:auto">sudoedit /etc/udev/rules.d/70-phonebox-receivers.rules</pre>
+            <pre dir="ltr" style="overflow:auto">SUBSYSTEM=="hidraw", ATTRS{bInterfaceNumber}=="01", ENV{.phonebox_interface}="1"
+# VXE R1
+ENV{.phonebox_interface}=="1", KERNELS=="0003:373B:1085.*", MODE="0600", TAG+="uaccess"
+# AULA F75
+ENV{.phonebox_interface}=="1", KERNELS=="0003:3554:FA09.*", MODE="0600", TAG+="uaccess"
+# GameSir Cyclone 2 (XInput)
+ENV{.phonebox_interface}=="1", KERNELS=="0003:3537:100B.*", MODE="0600", TAG+="uaccess"</pre>
+            <p class="hint" data-i18n="s.devBatteries.usbReload">Reload the rules, then unplug and reconnect the receivers.</p>
+            <pre dir="ltr" style="overflow:auto">sudo udevadm control --reload-rules</pre>
+          </details>
         </div>
       </div>
 

@@ -679,6 +679,11 @@ test('Linux receiver queries are opt-in and separate from Windows readers', asyn
   const toggle = page.locator('[data-bind="batteries.linuxReceivers"]');
   await expect(page.locator('#windowsBatteries')).toBeHidden();
   await expect(page.locator('#linuxBatteriesLabel')).toBeVisible();
+  const help = page.locator("#linuxUsbHelp");
+  await help.locator("summary").click();
+  await expect(help).toContainText("sudoedit /etc/udev/rules.d/70-phonebox-receivers.rules");
+  await expect(help).toContainText("sudo udevadm control --reload-rules");
+  await help.locator("summary").click();
   await expect(toggle).not.toBeChecked();
   await page.locator('#linuxBatteries .switch').click();
   await expect(toggle).toBeChecked();
